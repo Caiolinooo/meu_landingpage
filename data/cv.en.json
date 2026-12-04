@@ -2,7 +2,7 @@
   "name": "Caio Valerio Goulart Correia",
   "title": "AI Specialist - Full-Stack Developer & DevOps Engineer | Industrial Automation Specialist | Mechanical Engineering Student | Node.js • Python • AWS • TypeScript",
   "location": "Rio das Ostras, Brazil",
-  "about": "Backend engineer with 9+ years of technical experience building and maintaining APIs, services, and developer-facing tools — primarily TypeScript and Node.js, with deep Python alongside. Shipped and operates a production HR/operations platform (200+ employees) whose Node.js/TypeScript backend exposes 600+ API routes secured by JWT, two-factor authentication, and role-based authorization (PostgreSQL RLS + ACL). Defines cross-product API contracts (HMAC-authenticated sync), hardens third-party integrations with retries and fallback on rate-limit/503 responses, and maintains open-source developer tools on GitHub. Also deep in AI: LLM training/evaluation (SFT, DPO/RLHF), local serving (vLLM, SGLang), and RAG. Fluent English (C1), remote-first with international teams.",
+  "about": "Backend engineer with 9+ years of technical experience building and maintaining APIs, services, and developer-facing tools — primarily TypeScript and Node.js, with deep Python alongside. Shipped and operates a production HR/operations platform (200+ employees) whose Node.js/TypeScript backend exposes 600+ API routes secured by JWT, two-factor authentication, and role-based authorization (PostgreSQL RLS + ACL). Defines cross-product API contracts (HMAC-authenticated sync), hardens third-party integrations with retries and fallback on rate-limit/503 responses, and maintains open-source developer tools on GitHub. Also deep in AI: LLM training/evaluation (SFT, DPO/RLHF), local serving (vLLM, SGLang), and RAG. Fluent English (C2), remote-first with international teams.",
   "stack": [
     "TypeScript",
     "Node.js",
@@ -311,5 +311,5 @@
     "db": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, ETL/data pipelines.",
     "systems": "Data Governance, Security, Compliance, LGPD/PII controls."
   },
-  "languages": "Portuguese: Native | English: Fluent (C1) | Spanish/Italian: Advanced technical reading."
+  "languages": "Portuguese: Native | English: Fluent (C2) | Spanish/Italian: Advanced technical reading."
 }

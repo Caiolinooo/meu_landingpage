@@ -2,7 +2,7 @@
   "name": "Caio Valerio Goulart Correia",
   "title": "AI Specialist - Desenvolvedor Full-Stack & Engenheiro DevOps | Especialista em Automação Industrial | Estudante de Engenharia Mecânica | Node.js • Python • AWS • TypeScript",
   "location": "Rio das Ostras, Brasil",
-  "about": "Engenheiro backend com mais de 9 anos de experiência técnica construindo e mantendo APIs, serviços e ferramentas para desenvolvedores — principalmente TypeScript e Node.js, com Python profundo em paralelo. Entregou e opera uma plataforma de RH/operações em produção (200+ colaboradores) cujo backend Node.js/TypeScript expõe mais de 600 rotas de API protegidas por JWT, autenticação em dois fatores e autorização baseada em papéis (RLS + ACL no PostgreSQL). Define contratos de API entre produtos (sync autenticado via HMAC), robustece integrações com terceiros com retries e fallback em respostas de rate-limit/503 e mantém ferramentas de desenvolvedor open source no GitHub. Também profundo em IA: treinamento/avaliação de LLMs (SFT, DPO/RLHF), serving local (vLLM, SGLang) e RAG. Inglês fluente (C1), atuação remota com times internacionais.",
+  "about": "Engenheiro backend com mais de 9 anos de experiência técnica construindo e mantendo APIs, serviços e ferramentas para desenvolvedores — principalmente TypeScript e Node.js, com Python profundo em paralelo. Entregou e opera uma plataforma de RH/operações em produção (200+ colaboradores) cujo backend Node.js/TypeScript expõe mais de 600 rotas de API protegidas por JWT, autenticação em dois fatores e autorização baseada em papéis (RLS + ACL no PostgreSQL). Define contratos de API entre produtos (sync autenticado via HMAC), robustece integrações com terceiros com retries e fallback em respostas de rate-limit/503 e mantém ferramentas de desenvolvedor open source no GitHub. Também profundo em IA: treinamento/avaliação de LLMs (SFT, DPO/RLHF), serving local (vLLM, SGLang) e RAG. Inglês fluente (C2), atuação remota com times internacionais.",
   "stack": [
     "TypeScript",
     "Node.js",
@@ -311,5 +311,5 @@
     "db": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, pipelines de dados/ETL.",
     "systems": "Governança de Dados, Segurança, Conformidade, controles de LGPD/PII."
   },
-  "languages": "Português: Nativo | Inglês: Fluente (C1) | Espanhol/Italiano: Leitura técnica avançada."
+  "languages": "Português: Nativo | Inglês: Fluente (C2) | Espanhol/Italiano: Leitura técnica avançada."
 }
