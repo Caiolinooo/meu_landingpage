@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.3] - 2026-12-06
+
+### Changed
+
+- Previsão de formatura do bacharelado em Engenharia Mecânica na UniFatecie: EN "May 2024 – July 2027 (expected)"; PT "Mai 2024 – Jul 2027 (previsão)". O restante do currículo não muda.
+
 ## [1.1.2] - 2026-10-29
 
 ### Added
