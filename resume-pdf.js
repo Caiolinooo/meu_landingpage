@@ -2,11 +2,14 @@ const fs = require("fs");
 const path = require("path");
 const PDFDocument = require("pdfkit");
 
-const MARGIN = 48;
-const PAGE_BOTTOM_GAP = 52;
-const ACCENT = "#0366d6";
-const MUTED = "#586069";
-const TEXT = "#24292e";
+const MARGIN = 40;
+const BOTTOM = 56;
+const ENTRY_GAP = 7;
+const SECTION_GAP = 12;
+const ACCENT = "#006778";
+const NAVY = "#102b45";
+const MUTED = "#455c70";
+const TEXT = "#253c4e";
 
 function resolveFontFile(fileName) {
   const candidates = [
@@ -28,128 +31,168 @@ function loadFont(fileName) {
   return fs.readFileSync(resolveFontFile(fileName));
 }
 
-function remainingHeight(doc) {
-  return doc.page.height - PAGE_BOTTOM_GAP - doc.y;
-}
-
-function ensureSpace(doc, needed) {
-  if (remainingHeight(doc) < needed) {
-    doc.addPage();
-  }
+function safeWebLink(value) {
+  if (!URL.canParse(value)) return undefined;
+  const url = new URL(value);
+  if (url.protocol === "https:" && !url.username && !url.password) return url.href;
 }
 
 function writeResume(doc, lang, profile, fonts) {
   const isPT = lang === "pt";
+  const width = doc.page.width - MARGIN * 2;
+  const contact = profile.contact || {};
+  const local = (item, key) => item[key + (isPT ? "PT" : "EN")];
+  const joined = (...fields) => fields.filter(Boolean).join("  ·  ");
+  doc.registerFont("Regular", fonts.regular).registerFont("Bold", fonts.bold);
 
-  const sectionTitle = (title) => {
-    ensureSpace(doc, 36);
-    doc.moveDown(0.6);
-    doc.font(fonts.bold).fontSize(11).fillColor(TEXT).text(title.toUpperCase(), { characterSpacing: 0.6 });
-    const y = doc.y + 2;
-    doc.moveTo(MARGIN, y).lineTo(doc.page.width - MARGIN, y).strokeColor("#eaecef").lineWidth(1).stroke();
-    doc.moveDown(0.55);
-  };
+  // Measure the same wrapped text we draw, so a section label travels with its
+  // first entry, and a project, publication or bullet never breaks mid-paragraph.
+  function line(text, { size = 9, bold = false, color = TEXT, gap = 0, bullet = false, link, heading = false } = {}) {
+    const font = bold ? "Bold" : "Regular";
+    const indent = bullet ? 12 : 0;
+    const options = { width: width - indent, lineGap: 1.3, link };
+    if (heading) options.characterSpacing = 0.8;
+    const height = doc.font(font).fontSize(size).heightOfString(text, options);
+    return {
+      height: height + gap,
+      draw() {
+        if (bullet) doc.circle(MARGIN + 3, doc.y + 5, 1.25).fill(ACCENT);
+        doc.font(font).fontSize(size).fillColor(color).text(text, MARGIN + indent, doc.y, options);
+        if (heading) {
+          const y = doc.y + 2;
+          doc.moveTo(MARGIN, y).lineTo(MARGIN + width, y).strokeColor("#cbd9e0").lineWidth(0.7).stroke();
+        }
+        doc.y += gap;
+      }
+    };
+  }
 
-  const bodyText = (text, options = {}) => {
-    doc.font(fonts.regular).fontSize(9.5).fillColor(TEXT).text(text, {
-      align: "left",
-      lineGap: 2,
-      ...options
-    });
-  };
+  const title = text => line(text, { bold: true, size: 10.2, color: NAVY, gap: 1 });
+  const meta = text => line(text, { size: 8.7, color: MUTED, gap: 2 });
+  const linkLine = (text, link) => line(text, { size: 8.8, color: ACCENT, link });
 
-  doc.font(fonts.bold).fontSize(20).fillColor(TEXT).text(profile.name);
-  doc.moveDown(0.15);
-  doc.font(fonts.regular).fontSize(11).fillColor(MUTED).text(isPT ? profile.titlePT : profile.titleEN);
-  doc.moveDown(0.25);
+  // Keep short titles and their dates on one row. Let either field wrap
+  // naturally on its own line when the translated text needs more room.
+  function entryTitle(label, detail) {
+    const labelWidth = doc.font("Bold").fontSize(10.2).widthOfString(label);
+    const detailWidth = doc.font("Regular").fontSize(8.7).widthOfString(detail);
+    if (labelWidth + detailWidth + 16 > width || /[\r\n]/.test(label + detail)) {
+      return [title(label), meta(detail)];
+    }
+    const row = title(label);
+    return [{
+      height: row.height + 2,
+      draw() {
+        const y = doc.y;
+        row.draw();
+        const nextY = doc.y;
+        doc.font("Regular").fontSize(8.7).fillColor(MUTED)
+          .text(detail, MARGIN + width - detailWidth, y + 1, { lineBreak: false });
+        doc.y = nextY + 2;
+      }
+    }];
+  }
 
-  const contact = [
-    isPT ? profile.locationPT : profile.locationEN,
-    profile.email,
-    "+55 22 99784-7289",
-    "github.com/Caiolinooo",
-    "linkedin.com/in/caio-goulart"
-  ].join("  |  ");
-  doc.font(fonts.regular).fontSize(8.5).fillColor(ACCENT).text(contact, { lineGap: 1 });
+  const bottom = doc.page.height - BOTTOM;
+  const heightOf = rows => rows.reduce((sum, row) => sum + row.height, 0);
 
-  doc.moveDown(0.7);
-  bodyText(isPT ? profile.aboutPT : profile.aboutEN, { align: "justify" });
+  function block(lines, gap = ENTRY_GAP) {
+    if (doc.y > MARGIN && doc.y + gap + heightOf(lines) > bottom) doc.addPage();
+    if (doc.y > MARGIN) doc.y += gap;
+    for (const item of lines) {
+      if (doc.y > MARGIN && doc.y + item.height > bottom) doc.addPage();
+      item.draw();
+    }
+  }
 
-  sectionTitle(isPT ? "Competências" : "Skills");
-  bodyText(profile.stack.join("  ·  "));
+  function section(label, entries) {
+    if (!entries.length) return;
+    const heading = line(label.toUpperCase(), { heading: true, size: 10, bold: true, color: ACCENT, gap: 8 });
+    const height = heading.height + (entries.length - 1) * ENTRY_GAP
+      + entries.reduce((sum, entry) => sum + heightOf(entry), 0);
+    // Keep short lists such as education and certifications on one page.
+    if (height < (bottom - MARGIN) / 4 && doc.y + SECTION_GAP + height > bottom) doc.addPage();
+    block([heading, ...entries[0]], SECTION_GAP);
+    for (const entry of entries.slice(1)) block(entry);
+  }
 
-  sectionTitle(isPT ? "Experiência Profissional" : "Professional Experience");
-  profile.experience.forEach((job) => {
-    const role = isPT ? job.rolePT : job.roleEN;
-    const period = isPT ? job.periodPT : job.periodEN;
-    const location = isPT ? job.locationPT || "" : job.locationEN || "";
-    const bullets = isPT ? job.bulletsPT : job.bulletsEN;
-    const meta = [job.company, location, period].filter(Boolean).join("  ·  ");
-    ensureSpace(doc, 52);
-    doc.font(fonts.bold).fontSize(10).fillColor(TEXT).text(role);
-    doc.font(fonts.regular).fontSize(8.5).fillColor(MUTED).text(meta);
-    doc.moveDown(0.12);
-    bullets.forEach((bullet) => {
-      ensureSpace(doc, 22);
-      doc.font(fonts.regular).fontSize(9).fillColor(TEXT).text(`•  ${bullet}`, {
-        indent: 10,
-        lineGap: 1.5
+  function contactRow(entries) {
+    const fields = entries.filter(([label]) => label);
+    doc.font("Regular").fontSize(8.7);
+    fields.forEach(([label, link], i) => {
+      if (i) doc.fillColor(MUTED).text("   ·   ", { continued: true, link: null });
+      doc.fillColor(link ? ACCENT : MUTED).text(label, {
+        continued: i < fields.length - 1, lineGap: 2, link: link || null
       });
     });
-    doc.moveDown(0.35);
-  });
+  }
 
-  sectionTitle(isPT ? "Formação Acadêmica" : "Education");
-  profile.education.forEach((item) => {
-    const period = isPT ? item.periodPT || "" : item.periodEN || "";
-    const meta = [item.school, period].filter(Boolean).join("  ·  ");
-    ensureSpace(doc, 24);
-    doc.font(fonts.bold).fontSize(10).fillColor(TEXT).text(isPT ? item.coursePT : item.courseEN);
-    doc.font(fonts.regular).fontSize(8.5).fillColor(MUTED).text(meta);
-    doc.moveDown(0.2);
-  });
+  line(profile.name, { size: 21, bold: true, color: NAVY, gap: 2 }).draw();
+  line(local(profile, "title"), { size: 10.4, color: TEXT, gap: 5 }).draw();
+  const email = contact.email || profile.email;
+  contactRow([
+    [contact.location || local(profile, "location")],
+    [email, "mailto:" + email],
+    [contact.phone, "tel:" + contact.phone?.replace(/[^+\d]/g, "")]
+  ]);
+  const orcid = contact.orcid;
+  contactRow([
+    [orcid && "ORCID " + orcid, "https://orcid.org/" + orcid],
+    ...[contact.github, contact.linkedin].map(safeWebLink).filter(Boolean)
+      .map(url => [url.replace(/^https:\/\/(www\.)?/, ""), url])
+  ]);
+  block([line(local(profile, "about"), { size: 10 })], 12);
 
-  sectionTitle(isPT ? "Certificações" : "Certifications");
-  profile.certifications.forEach((item) => {
-    const date = isPT ? item.datePT : item.dateEN;
-    const id = item.credentialId ? `ID ${item.credentialId}` : "";
-    const meta = [item.issuer, date, id].filter(Boolean).join("  ·  ");
-    ensureSpace(doc, 24);
-    doc.font(fonts.bold).fontSize(10).fillColor(TEXT).text(item.name);
-    doc.font(fonts.regular).fontSize(8.5).fillColor(MUTED).text(meta);
-    doc.moveDown(0.2);
-  });
+  section(isPT ? "Pesquisa e publicações" : "Research and publications", (profile.publications || []).map(paper => [
+    line(paper.title, { size: 10.6, bold: true, color: NAVY, gap: 3 }),
+    meta(paper.meta),
+    ...(paper.description ? [line(paper.description, { size: 9.5, gap: 3 })] : []),
+    ...(paper.doi ? [linkLine("DOI " + paper.doi, "https://doi.org/" + paper.doi)] : [])
+  ]));
 
-  sectionTitle(isPT ? "Projetos Relevantes" : "Relevant Projects");
-  profile.projects.forEach((project) => {
-    ensureSpace(doc, 56);
-    doc.font(fonts.bold).fontSize(10).fillColor(TEXT).text(project.name);
-    doc.font(fonts.regular).fontSize(8).fillColor(MUTED).text(project.stack);
-    doc.moveDown(0.08);
-    bodyText(isPT ? project.descPT : project.descEN);
-    if (project.url) {
-      doc.font(fonts.regular).fontSize(8).fillColor(ACCENT).text(project.url, { link: project.url });
-    }
-    doc.moveDown(0.35);
-  });
+  section(isPT ? "Competências" : "Skills", [[line(profile.stack.join(" · "), { size: 9.5 })]]);
 
-  sectionTitle(isPT ? "Habilidades Técnicas" : "Technical Skills");
-  const skillBlocks = [
-    { label: isPT ? "IA & LLMs" : "AI & LLM Engineering", value: isPT ? profile.skills.aiPT : profile.skills.aiEN },
-    { label: isPT ? "Backend & APIs" : "Backend & APIs", value: isPT ? profile.skills.backendPT : profile.skills.backendEN },
-    { label: isPT ? "Cloud & DevOps" : "Cloud & DevOps", value: isPT ? profile.skills.cloudPT : profile.skills.cloudEN },
-    { label: isPT ? "Bancos de Dados" : "Databases", value: isPT ? profile.skills.dbPT : profile.skills.dbEN },
-    { label: isPT ? "Governança, Segurança & Conformidade" : "Governance, Security & Compliance", value: isPT ? profile.skills.systemsPT : profile.skills.systemsEN }
+  section(isPT ? "Experiência profissional" : "Professional experience", profile.experience.map(job => [
+    ...entryTitle(local(job, "role"), joined(job.company, local(job, "location"), local(job, "period"))),
+    ...local(job, "bullets").map(text => line(text, { bullet: true, gap: 2 }))
+  ]));
+
+  section(isPT ? "Formação acadêmica" : "Education", profile.education.map(item =>
+    entryTitle(local(item, "course"), joined(item.school, local(item, "period")))
+  ));
+
+  section(isPT ? "Certificações" : "Certifications", profile.certifications.map(item =>
+    entryTitle(item.name, joined(item.issuer, local(item, "date"), item.credentialId && "ID " + item.credentialId))
+  ));
+
+  section(isPT ? "Projetos relevantes" : "Relevant projects", profile.projects.map(project => [
+    ...entryTitle(project.name, project.stack),
+    line(local(project, "desc"), { gap: 2 }),
+    ...(safeWebLink(project.url || project.demo) ? [linkLine(project.url || project.demo, project.url || project.demo)] : [])
+  ]));
+
+  const skills = profile.skillGroups?.length ? profile.skillGroups : [
+    { cat: isPT ? "IA & LLMs" : "AI & LLM Engineering", items: local(profile.skills, "ai") },
+    { cat: "Backend & APIs", items: local(profile.skills, "backend") },
+    { cat: "Cloud & DevOps", items: local(profile.skills, "cloud") },
+    { cat: isPT ? "Bancos de dados" : "Databases", items: local(profile.skills, "db") },
+    { cat: isPT ? "Governança, segurança e conformidade" : "Governance, security and compliance", items: local(profile.skills, "systems") }
   ];
-  skillBlocks.forEach((block) => {
-    ensureSpace(doc, 28);
-    doc.font(fonts.bold).fontSize(9).fillColor(TEXT).text(block.label);
-    bodyText(block.value);
-    doc.moveDown(0.15);
-  });
+  section(isPT ? "Habilidades técnicas" : "Technical skills", skills.map(group => [
+    title(group.cat), line(group.items)
+  ]));
+  section(isPT ? "Idiomas" : "Languages", [[line(profile.languages[isPT ? "pt" : "en"])]]);
 
-  sectionTitle(isPT ? "Idiomas" : "Languages");
-  bodyText(isPT ? profile.languages.pt : profile.languages.en);
+  const { count } = doc.bufferedPageRange();
+  for (let i = 0; i < count; i++) {
+    doc.switchToPage(i);
+    const y = doc.page.height - 34;
+    doc.moveTo(MARGIN, y - 7).lineTo(MARGIN + width, y - 7).strokeColor("#cbd9e0").lineWidth(0.7).stroke();
+    doc.font("Regular").fontSize(8).fillColor(MUTED);
+    doc.text(profile.name, MARGIN, y, { lineBreak: false });
+    const number = (i + 1) + " / " + count;
+    doc.text(number, MARGIN + width - doc.widthOfString(number), y, { lineBreak: false });
+  }
 }
 
 function buildResumePdf(lang, profile) {
@@ -167,10 +210,11 @@ function buildResumePdf(lang, profile) {
     const chunks = [];
     const doc = new PDFDocument({
       size: "A4",
-      margin: MARGIN,
+      bufferPages: true,
+      margins: { top: MARGIN, right: MARGIN, bottom: BOTTOM, left: MARGIN },
       font: fonts.regular,
       info: {
-        Title: `${profile.name} - ${isPT ? "Curriculo" : "Resume"}`,
+        Title: `${profile.name} - ${isPT ? "Currículo" : "Resume"}`,
         Author: profile.name
       }
     });

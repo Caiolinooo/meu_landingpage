@@ -5,6 +5,31 @@
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api" }
+    {
+      "source": "/(.*)",
+      "destination": "/api"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/public/PT-Resume_Caio_Correia.pdf",
+      "destination": "/resume.pdf?lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/public/EN-Resume_Caio_Correia.pdf",
+      "destination": "/resume.pdf?lang=en",
+      "permanent": false
+    },
+    {
+      "source": "/PT-Resume_Caio_Correia.pdf",
+      "destination": "/resume.pdf?lang=pt",
+      "permanent": false
+    },
+    {
+      "source": "/EN-Resume_Caio_Correia.pdf",
+      "destination": "/resume.pdf?lang=en",
+      "permanent": false
+    }
   ]
 }

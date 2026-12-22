@@ -63,13 +63,25 @@ function isValidSkills(skills) {
   return ["ai", "backend", "cloud", "db", "systems"].every((key) => isNonEmptyString(skills[key]));
 }
 
+function isValidPublication(item) {
+  return item && isNonEmptyString(item.title) && isString(item.meta)
+    && isString(item.description) && isString(item.doi)
+    && (!item.doi || /^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(item.doi));
+}
+
+function isValidContact(contact) {
+  return contact && ["location", "email", "phone", "github", "linkedin", "orcid"]
+    .every((key) => isString(contact[key]))
+    && (!contact.orcid || /^\d{4}-\d{4}-\d{4}-\d{3}[0-9X]$/.test(contact.orcid));
+}
+
 function isValidCv(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return false;
   return isNonEmptyString(data.name)
     && isNonEmptyString(data.title)
     && isNonEmptyString(data.location)
     && isNonEmptyString(data.about)
-    && isStringList(data.stack, false)
+    && isStringList(data.stack, true)
     && Array.isArray(data.experience)
     && data.experience.length > 0
     && data.experience.every(isValidJob)
@@ -80,6 +92,10 @@ function isValidCv(data) {
     && Array.isArray(data.projects)
     && data.projects.every(isValidProject)
     && isValidSkills(data.skills)
+    && isValidContact(data.contact)
+    && Array.isArray(data.publications) && data.publications.every(isValidPublication)
+    && Array.isArray(data.skillGroups)
+    && data.skillGroups.every((item) => item && isString(item.cat) && isString(item.items))
     && isNonEmptyString(data.languages);
 }
 
@@ -148,6 +164,10 @@ function normalizeCv(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return data;
   const cv = { ...data };
   if (!isNonEmptyString(cv.title) && isNonEmptyString(cv.headline)) cv.title = cv.headline;
+  if (isNonEmptyString(cv.contact?.location)) cv.location = cv.contact.location;
+  if (Array.isArray(cv.publications)) {
+    cv.publications = cv.publications.map((entry) => ({ doi: "", description: "", ...entry }));
+  }
   if (Array.isArray(cv.experience)) cv.experience = cv.experience.map(normalizeExperienceItem);
   if (Array.isArray(cv.education)) cv.education = cv.education.map(normalizeEducationItem);
   if (Array.isArray(cv.certifications)) cv.certifications = cv.certifications.map(normalizeCertificationItem);
@@ -156,6 +176,19 @@ function normalizeCv(data) {
 
 function withFallbackSections(cv, fallback) {
   const next = { ...cv };
+  if (cv?.contact === undefined || (cv.contact && typeof cv.contact === "object" && !Array.isArray(cv.contact))) {
+    next.contact = { ...fallback.contact, ...cv?.contact };
+  }
+  // The old endpoint exposed only a title and an editorial status. Upgrade
+  // that specific record during a rolling deploy, leaving deliberate edits alone.
+  if (cv?.contact?.orcid === undefined && Array.isArray(next.publications)) {
+    next.publications = next.publications.map((item) => {
+      if (item.doi || !/under editorial review|em revisão editorial/i.test(item.meta)) return item;
+      return fallback.publications.find((p) => p.title === item.title) || item;
+    });
+  }
+  if (next.publications === undefined) next.publications = fallback.publications;
+  if (next.skillGroups === undefined) next.skillGroups = fallback.skillGroups;
   for (const key of ["location", "about", "stack", "projects", "skills", "languages"]) {
     if (next[key] == null || next[key] === "") next[key] = fallback[key];
   }
@@ -172,6 +205,7 @@ async function loadCvResult(lang) {
     });
     if (!response.ok) return fallbackResult(normalized);
     const data = await response.json();
+    if (data?.lang !== undefined && data.lang !== normalized) return fallbackResult(normalized);
     const completed = withFallbackSections(normalizeCv(data), fallback);
     if (!isValidCv(completed)) return fallbackResult(normalized);
     return { cv: completed, source: "remote" };
@@ -185,7 +219,7 @@ async function loadCv(lang) {
   return result.cv;
 }
 
-function toPdfProfile(cv, site) {
+function toPdfProfile(cv) {
   return {
     name: cv.name,
     titleEN: cv.title,
@@ -194,7 +228,10 @@ function toPdfProfile(cv, site) {
     locationPT: cv.location,
     aboutEN: cv.about,
     aboutPT: cv.about,
-    email: site.email,
+    contact: cv.contact,
+    publications: cv.publications,
+    skillGroups: cv.skillGroups,
+    email: cv.contact.email,
     stack: cv.stack,
     experience: cv.experience.map((job) => ({
       roleEN: job.role,

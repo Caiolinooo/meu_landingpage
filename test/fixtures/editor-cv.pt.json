@@ -1,14 +1,75 @@
 {
   "lang": "pt",
   "name": "Caio Valerio Goulart Correia",
-  "headline": "AI Specialist - Desenvolvedor Full-Stack & Engenheiro DevOps | Especialista em Automação Industrial | Estudante de Engenharia Mecânica | Node.js • Python • AWS • TypeScript",
+  "headline": "Especialista em IA e desenvolvedor full-stack | Pesquisa em LLMs · Python · TypeScript · DevOps",
   "contact": {
     "location": "Rio das Ostras, RJ — Brasil (Remoto)",
     "email": "caiovaleriogoulartcorreia@gmail.com",
     "phone": "+55 22 99784-7289",
     "github": "https://github.com/Caiolinooo",
-    "linkedin": "https://linkedin.com/in/caio-goulart"
+    "linkedin": "https://linkedin.com/in/caio-goulart",
+    "orcid": "0009-0000-5431-6607"
   },
+  "about": "Desenvolvo sistemas para empresas e pesquiso como os modelos de linguagem usam memória. Na ABZ, criei e mantenho uma plataforma de RH para mais de 200 colaboradores com TypeScript, Node.js e PostgreSQL. Em pesquisa independente, comparei 91 configurações de cache KV no SmolLM2-135M com PyTorch e medi a latência de busca do FAISS em dois milhões de vetores sintéticos.",
+  "languages": "Português: Nativo | Inglês: Fluente (C2 — técnico e conversacional) | Espanhol / Italiano: Proficiência profissional, leitura técnica avançada.",
+  "stack": [
+    "Python",
+    "PyTorch",
+    "Hugging Face Transformers",
+    "FAISS",
+    "NumPy",
+    "LLMs",
+    "RAG",
+    "SGLang",
+    "vLLM",
+    "MCP",
+    "TypeScript",
+    "Node.js",
+    "Next.js",
+    "FastAPI",
+    "PostgreSQL",
+    "Supabase",
+    "PostGIS",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "GitHub Actions",
+    "Linux"
+  ],
+  "skillGroups": [
+    {
+      "cat": "Pesquisa em LLMs",
+      "items": "Compressão de cache KV, PCA, aproximação de baixo posto, quantização, estimativa de memória na inferência, avaliação de perplexidade no WikiText-2 e testes de busca vetorial com FAISS (IVF-PQ)."
+    },
+    {
+      "cat": "Engenharia de IA & LLMs",
+      "items": "PyTorch, Hugging Face (Transformers, PEFT, TRL), LoRA/QLoRA, Unsloth, Axolotl, DeepSpeed, SFT, DPO, RLHF, avaliação de LLMs & red teaming, geração de dados sintéticos (Self-Instruct, Evol-Instruct), RAG, LangChain, LlamaIndex, vLLM, SGLang, llama.cpp, NVIDIA Triton Inference Server, Model Context Protocol (MCP), agent harnesses / tool calling."
+    },
+    {
+      "cat": "Backend",
+      "items": "TypeScript & Node.js (runtime server do Next.js, rotas de API REST, Express, cron workers), Python (FastAPI, SQLAlchemy, NumPy, SciPy, Open3D), design de APIs & contratos de API entre produtos, autenticação & autorização (JWT, 2FA, RLS, ACL, HMAC), padrões de resiliência (retries, fallback, tratamento de rate-limit/503), GraphQL, Java (Spring Boot), Go (scripts de automação)."
+    },
+    {
+      "cat": "Frontend",
+      "items": "Next.js 15 (App Router), React, Tailwind CSS."
+    },
+    {
+      "cat": "Dados & Bancos de Dados",
+      "items": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, pipelines de dados/ETL, data lakes, processamento geoespacial & de nuvens de pontos, Azure Databricks."
+    },
+    {
+      "cat": "Cloud & DevOps",
+      "items": "AWS (S3), Docker, Kubernetes, Terraform, GitHub Actions (CI/CD), Vercel, Cloudflare, Proxmox, WireGuard VPN, Linux (Ubuntu/CentOS), Windows Server, PowerShell, Microsoft Graph API."
+    },
+    {
+      "cat": "Testes & QA",
+      "items": "Vitest, pipelines de avaliação em CI, validação automatizada de datasets, verificação de conformidade de schema, code review."
+    },
+    {
+      "cat": "Agentes de IA para Código",
+      "items": "Cursor (Agent, Cloud Agents), Claude Code (subagentes customizados, regras de projeto em CLAUDE.md / AGENTS.md), usados em bases de código de produção (EmployeeHub, PontoFlow, Ticket-Manager)."
+    }
+  ],
   "experience": [
     {
       "title": "Analista de Sistemas",
@@ -19,7 +80,8 @@
         "Entregou a suíte de produtos ABZ em torno do portal: PontoFlow (timesheets offshore bilíngues com aprovação de gestor, anotações por campo e bloqueio de prazo na UI e no RLS), Invoice ABZ (motor FastAPI/SQLAlchemy que transforma planilhas de folha e charge-rate em invoices de clientes) e Ticket-Manager (automação de suporte via Microsoft Graph).",
         "Definiu o contrato de API entre produtos (import/export autenticado via HMAC) entre o portal e o produto de timesheet PontoFlow, mantendo identidade de colaboradores e comportamento de períodos consistente nos dois sistemas.",
         "Liderou a migração para nuvem de Windows Servers legados on-premise (2012–2025), atingindo 80% de conclusão com zero downtime em produção.",
-        "Implementou CI/CD de ponta a ponta com GitHub Actions e Docker, administrou virtualização Proxmox e AWS S3 e implantou VPN WireGuard para mais de 50 colaboradores remotos — reduzindo drasticamente tickets de suporte de conectividade."
+        "Implementou CI/CD de ponta a ponta com GitHub Actions e Docker, administrou virtualização Proxmox e AWS S3 e implantou VPN WireGuard para mais de 50 colaboradores remotos — reduzindo drasticamente tickets de suporte de conectividade.",
+        "Usa agentes de IA para código em produção: Cursor (Agent e Cloud Agents) e Claude Code, com regras de projeto versionadas (CLAUDE.md, AGENTS.md) e subagentes especializados (por exemplo arquitetura, QA e revisão de segurança) nos repositórios EmployeeHub, PontoFlow e Ticket-Manager."
       ]
     },
     {
@@ -180,6 +242,14 @@
     {
       "title": "Técnico de Automação",
       "meta": "Crea-RJ • Abr 2015 • ID 2017115401"
+    }
+  ],
+  "publications": [
+    {
+      "doi": "10.14293/PR2199.005031.v1",
+      "description": "Quanta memória um modelo de 8 bilhões de parâmetros precisaria para processar um milhão de tokens? Estimei 14,77 GiB com cache KV de 4 bits. Manter os componentes de posição em 16 bits eleva a estimativa para 17,64 GiB, acima do limite de 16 GiB do dispositivo.",
+      "title": "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)",
+      "meta": "Preprint · ScienceOpen · 22 de dezembro de 2026"
     }
   ]
 }

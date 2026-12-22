@@ -123,8 +123,8 @@ async function main() {
     assert.ok(job.bullets.length >= minimum, `${role} has ${job.bullets.length} bullets, minimum ${minimum}`);
   }
   assert.equal(pt.experience.find((job) => job.role === "Desenvolvedor Python").bullets.length, 3);
-  assert.equal(pt.title.startsWith("AI Specialist - Desenvolvedor Full-Stack"), true);
-  assert.equal(en.title.startsWith("AI Specialist - Full-Stack Developer"), true);
+  assert.match(pt.title, /Especialista em IA.*Pesquisa em LLMs/);
+  assert.match(en.title, /AI Specialist.*LLM Research/);
   assert.equal(pt.about.includes("PostgreSQL"), true);
   assert.equal(en.about.includes("PostgreSQL"), true);
 
@@ -145,7 +145,24 @@ async function main() {
     assert.deepEqual(completed.education, snapshot.education);
     assert.deepEqual(completed.certifications, snapshot.certifications);
     const total = completed.experience.reduce((sum, job) => sum + job.bullets.length, 0);
-    assert.equal(total, 49);
+    assert.equal(total, 50);
+    for (const key of ["title", "about", "location", "contact", "publications", "stack", "skillGroups", "languages"]) {
+      assert.deepStrictEqual(completed[key], snapshot[key], key);
+    }
+    assert.equal(completed.contact.orcid, "0009-0000-5431-6607");
+    assert.equal(completed.publications[0].doi, "10.14293/PR2199.005031.v1");
+    const old = structuredClone(editor);
+    delete old.contact.orcid;
+    delete old.skillGroups;
+    old.publications = [{ title: editor.publications[0].title, meta: "under editorial review" }];
+    const migrated = withFallbackSections(normalizeCv(old), snapshot);
+    assert.deepStrictEqual(migrated.publications, snapshot.publications);
+    assert.deepStrictEqual(migrated.skillGroups, snapshot.skillGroups);
+    assert.equal(migrated.contact.orcid, snapshot.contact.orcid);
+    const empty = withFallbackSections(normalizeCv({ ...editor, publications: [], contact: { ...editor.contact, orcid: "" } }), snapshot);
+    assert.deepStrictEqual(empty.publications, []);
+    assert.equal(empty.contact.orcid, "");
+    assert.equal(isValidCv({ ...completed, publications: [{ ...editor.publications[0], doi: "javascript:bad" }] }), false);
   }
 
   const already = normalizeCv({
