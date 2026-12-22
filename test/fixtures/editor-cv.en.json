@@ -1,14 +1,75 @@
 {
   "lang": "en",
   "name": "Caio Valerio Goulart Correia",
-  "headline": "AI Specialist - Full-Stack Developer & DevOps Engineer | Industrial Automation Specialist | Mechanical Engineering Student | Node.js • Python • AWS • TypeScript",
+  "headline": "AI Specialist & Full-Stack Developer | LLM Research · Python · TypeScript · DevOps",
   "contact": {
     "location": "Rio das Ostras, RJ — Brazil (Remote)",
     "email": "caiovaleriogoulartcorreia@gmail.com",
     "phone": "+55 22 99784-7289",
     "github": "https://github.com/Caiolinooo",
-    "linkedin": "https://linkedin.com/in/caio-goulart"
+    "linkedin": "https://linkedin.com/in/caio-goulart",
+    "orcid": "0009-0000-5431-6607"
   },
+  "about": "I build software for business operations and study how language models use memory. At ABZ, I built and maintain an HR platform for over 200 employees using TypeScript, Node.js and PostgreSQL. In my independent research, I used PyTorch to compare 91 KV cache configurations on SmolLM2-135M and benchmarked FAISS search over two million synthetic vectors.",
+  "languages": "Portuguese: Native | English: Fluent (C2 — technical and conversational) | Spanish / Italian: Professional working proficiency, advanced technical reading.",
+  "stack": [
+    "Python",
+    "PyTorch",
+    "Hugging Face Transformers",
+    "FAISS",
+    "NumPy",
+    "LLMs",
+    "RAG",
+    "SGLang",
+    "vLLM",
+    "MCP",
+    "TypeScript",
+    "Node.js",
+    "Next.js",
+    "FastAPI",
+    "PostgreSQL",
+    "Supabase",
+    "PostGIS",
+    "Docker",
+    "Kubernetes",
+    "AWS",
+    "GitHub Actions",
+    "Linux"
+  ],
+  "skillGroups": [
+    {
+      "cat": "LLM research",
+      "items": "KV cache compression, PCA, low-rank approximation, quantization, inference memory modeling, perplexity evaluation on WikiText-2 and vector search benchmarks with FAISS (IVF-PQ)."
+    },
+    {
+      "cat": "AI & LLM Engineering",
+      "items": "PyTorch, Hugging Face (Transformers, PEFT, TRL), LoRA/QLoRA, Unsloth, Axolotl, DeepSpeed, SFT, DPO, RLHF, LLM evaluation & red teaming, synthetic data generation (Self-Instruct, Evol-Instruct), RAG, LangChain, LlamaIndex, vLLM, SGLang, llama.cpp, NVIDIA Triton Inference Server, Model Context Protocol (MCP), agent harnesses / tool calling."
+    },
+    {
+      "cat": "Backend",
+      "items": "TypeScript & Node.js (Next.js server runtime, REST API routes, Express, cron workers), Python (FastAPI, SQLAlchemy, NumPy, SciPy, Open3D), API design & cross-product API contracts, authentication & authorization (JWT, 2FA, RLS, ACL, HMAC), resilience patterns (retries, fallback, rate-limit/503 handling), GraphQL, Java (Spring Boot), Go (automation scripting)."
+    },
+    {
+      "cat": "Frontend",
+      "items": "Next.js 15 (App Router), React, Tailwind CSS."
+    },
+    {
+      "cat": "Data & Databases",
+      "items": "PostgreSQL, PostGIS, Supabase (Row-Level Security), SQLite (FTS5), NoSQL, ETL/data pipelines, data lakes, geospatial & point-cloud processing, Azure Databricks."
+    },
+    {
+      "cat": "Cloud & DevOps",
+      "items": "AWS (S3), Docker, Kubernetes, Terraform, GitHub Actions (CI/CD), Vercel, Cloudflare, Proxmox, WireGuard VPN, Linux (Ubuntu/CentOS), Windows Server, PowerShell, Microsoft Graph API."
+    },
+    {
+      "cat": "Testing & QA",
+      "items": "Vitest, CI evaluation pipelines, automated dataset validation, schema compliance checks, code review."
+    },
+    {
+      "cat": "AI Coding Agents",
+      "items": "Cursor (Agent, Cloud Agents), Claude Code (custom subagents, CLAUDE.md / AGENTS.md project rules), used on production codebases (EmployeeHub, PontoFlow, Ticket-Manager)."
+    }
+  ],
   "experience": [
     {
       "title": "System Analyst",
@@ -19,7 +80,8 @@
         "Delivered the ABZ product suite around the portal: PontoFlow (bilingual offshore timesheets with manager approval, field annotations, and deadline locks enforced in UI and RLS), Invoice ABZ (FastAPI/SQLAlchemy engine turning payroll and charge-rate spreadsheets into client invoices), and Ticket-Manager (support automation via Microsoft Graph).",
         "Defined the cross-product API contract (HMAC-authenticated import/export) between the portal and the PontoFlow timesheet product, keeping collaborator identity and period behavior consistent across both systems.",
         "Led the cloud migration of legacy on-premise Windows Servers (2012–2025), reaching 80% completion with zero production downtime.",
-        "Implemented end-to-end CI/CD with GitHub Actions and Docker, administered Proxmox virtualization and AWS S3, and deployed a WireGuard VPN for 50+ remote employees — sharply reducing connectivity support tickets."
+        "Implemented end-to-end CI/CD with GitHub Actions and Docker, administered Proxmox virtualization and AWS S3, and deployed a WireGuard VPN for 50+ remote employees — sharply reducing connectivity support tickets.",
+        "Uses AI coding agents in production: Cursor (Agent and Cloud Agents) and Claude Code, with versioned project rules (CLAUDE.md, AGENTS.md) and specialized subagents (for example architecture, QA, and security review) in the EmployeeHub, PontoFlow, and Ticket-Manager repositories."
       ]
     },
     {
@@ -180,6 +242,14 @@
     {
       "title": "Técnico de Automação",
       "meta": "Crea-RJ • Apr 2015 • ID 2017115401"
+    }
+  ],
+  "publications": [
+    {
+      "doi": "10.14293/PR2199.005031.v1",
+      "description": "How much memory would a model with 8 billion parameters need for a million tokens? My analysis estimates 14.77 GiB with a 4-bit KV cache. Keeping the positional components at 16 bits raises the estimate to 17.64 GiB, beyond the 16 GiB device limit.",
+      "title": "HLME-Ouroboros: Deconstructing the Scaling Paradox via Compact Reasoning Engines, TransMLA Spectral KV-Cache Compression, and Holographic Latent Manifold Score Distillation (LMSD)",
+      "meta": "Preprint · ScienceOpen · December 22, 2026"
     }
   ]
 }

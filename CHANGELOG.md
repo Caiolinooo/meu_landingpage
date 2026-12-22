@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - 2026-12-22
+
+- A página inicial, o currículo online e o PDF exibem o ORCID, o preprint e o DOI do editor. O resumo, as habilidades, os contatos e os idiomas também vêm da mesma API.
+- Os links mantêm o idioma escolhido, inclusive sem JavaScript. As URLs antigas de PDF redirecionam para a versão dinâmica.
+- O PDF mantém cada publicação junto do título, preserva os links e numera as páginas. As cópias locais incluem o histórico profissional atualizado.
+
 ## [1.1.3] - 2026-12-06
 
 ### Changed
